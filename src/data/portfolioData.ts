@@ -104,7 +104,7 @@ export const TECHNICAL_ARSENAL: ArsenalColumn[] = [
   {
     id: 'testing',
     category: 'TESTING & AUTOMATION',
-    accent: 'from-amber-300 to-amber-500',
+    accent: 'from-cyan-300 to-sky-400',
     items: [
       'PyTest (async, fixtures, markers)',
       'Selenium',
@@ -121,7 +121,7 @@ export const TECHNICAL_ARSENAL: ArsenalColumn[] = [
   {
     id: 'fullstack',
     category: 'BACKEND & FULL-STACK',
-    accent: 'from-slate-200 to-slate-400',
+    accent: 'from-indigo-300 to-violet-400',
     items: [
       'Python',
       'JavaScript',
@@ -139,7 +139,7 @@ export const TECHNICAL_ARSENAL: ArsenalColumn[] = [
   {
     id: 'cloud',
     category: 'CLOUD, DEVOPS & AI',
-    accent: 'from-amber-200 to-orange-400',
+    accent: 'from-violet-300 to-fuchsia-400',
     items: [
       'Kubernetes',
       'IAM & VPC',
@@ -166,22 +166,13 @@ export interface JourneyMilestone {
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
-    id: 'krutrim-sde1',
-    period: 'Sep 2026 – Dec 2026',
-    title: 'Software Development Engineer 1 — Cloud Automation & Validation',
+    id: 'krutrim',
+    period: 'Dec 2025 – Dec 2026',
+    title: 'SDE-1 – Cloud Automation & Validation',
     organization: 'OLA Krutrim (Cloud)',
     summary:
-      'Scaled the Python/PyTest validation framework across ~15 environments in Jenkins CI (Block Storage sanity validators; Kubernetes and Octavia Load Balancer suites onboarded to staging/production), executed 30,000+ scale requests across IAM, VPC, VM and Kubernetes suites, led 8 AI agents for QA execution, triage and reporting, and shipped a Flask/Next.js Sanity & Release Progress Dashboard deployed to Kubernetes via ArgoCD.',
-    highlights: ['~15 Jenkins CI envs', '30,000+ scale requests', '8 AI agents', 'ArgoCD GitOps'],
-  },
-  {
-    id: 'krutrim-intern',
-    period: 'Dec 2025 – Sep 2026',
-    title: 'Validation & Automation Intern',
-    organization: 'OLA Krutrim (Cloud)',
-    summary:
-      'Built end-to-end IAM MFA automation in async PyTest (700+ lines, 11 test cases: enrollment, TOTP verification, backup-code sign-in, unenrollment, user block/unblock), validated VM and Block Storage services across regions, and productionized Flask/React reporting dashboards with P0/P1 tracking on Linux via systemd and Nginx.',
-    highlights: ['Async PyTest', 'IAM MFA / TOTP', 'Selenium & Postman', 'Flask dashboards'],
+      'Scaled Python/PyTest validation across ~15 Jenkins CI environments, engineered a 700+ line async IAM MFA suite, executed 30,000+ scale requests across SSO/OAuth & LLM inference, led 8 AI QA agents, and shipped full-stack Flask/Next.js dashboards deployed to Kubernetes via ArgoCD.',
+    highlights: ['~15 Jenkins Envs', '30,000+ Scale Reqs', '8 AI Agents', 'ArgoCD GitOps'],
   },
   {
     id: 'skypoint',
@@ -189,16 +180,25 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     title: 'Full Stack Intern',
     organization: 'Skypoint',
     summary:
-      'Developed and optimized Python backend modules and REST APIs integrating MySQL and MongoDB; took part in Git code reviews, API integration testing and backend deployments.',
+      'Developed and optimized Python backend modules and REST APIs integrating MySQL and MongoDB to improve data handling and service maintainability. Collaborated in Git code reviews and assisted in API integration testing and backend deployments.',
     highlights: ['Python', 'REST APIs', 'MySQL', 'MongoDB'],
   },
   {
-    id: 'helpy-moto',
-    period: 'Jul 2024 – Dec 2024',
-    title: 'Research & Development Intern',
-    organization: 'Helpy Moto',
+    id: 'ijets',
+    period: 'Mar 2024',
+    title: 'Published Research Paper',
+    organization: 'IJETS · International Journal of Engineering Technology and Sciences',
     summary:
-      'Analyzed automotive testing data and delivered technical reports and presentations for cross-functional teams.',
-    highlights: ['Testing data analysis', 'Technical reporting'],
+      '“Beyond Imagery: AI-Enhanced Diagnostic Assistant for Cancer & Tumor Diagnosis using Radiology Imaging.” Applied ML and Visual Question Answering to assist clinicians in querying medical imagery.',
+    highlights: ['Machine Learning', 'Radiology VQA', 'IJETS Mar 2024'],
+  },
+  {
+    id: 'vtu',
+    period: '2024',
+    title: 'B.E. in Computer Science Engineering',
+    organization: 'Visvesvaraya Technological University (VTU)',
+    summary:
+      'Graduated with a Bachelor of Engineering in Computer Science Engineering, building applied AI systems including MedicareAI and Local-GenAI-Search.',
+    highlights: ['Computer Science', 'Class of 2024'],
   },
 ];
