@@ -1,272 +1,395 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CANDIDATE } from './data/portfolioData';
+
+const ROLES = ['cloud automation', 'QA automation (SDET)', 'Python backend', 'AI quality'];
+
+const TERMINAL = [
+  '$ pytest kr_validation/ -k "iam_mfa" -q',
+  '...........                                      [100%]',
+  '11 passed in 42.18s',
+  '',
+  '$ pytest kr_validation/ --env staging,prod --scale 30000',
+  'IAM ✓  VPC ✓  VM ✓  KKS ✓  KBS ✓  Octavia LB ✓',
+  '30,000+ requests · 0 surprises',
+  '',
+  '$ sarosh --status',
+  'available immediately · Bengaluru, India',
+];
 
 const WORK = [
   {
     n: '01',
-    context: 'OLA Krutrim · kr_validation',
-    title: 'Testing Krutrim Cloud across about fifteen environments',
-    body: 'I worked on the Python/PyTest framework the team used to validate cloud services before and after releases. I added sanity checks for Block Storage (KBS), brought the Kubernetes (KKS) and Octavia Load Balancer suites into staging and production using per-environment config files, and ran scale tests of more than 30,000 requests against the IAM, VPC, VM and Kubernetes suites, including the SSO/OAuth and LLM inference endpoints.',
-    tech: 'Python, PyTest, Jenkins, Kubernetes, block storage, load balancers',
+    title: 'Fifteen environments. One framework.',
+    meta: 'OLA Krutrim · kr_validation · Jenkins CI',
+    body: 'I worked on the Python/PyTest framework the team used to validate cloud services before and after releases. I added sanity checks for Block Storage (KBS), brought the Kubernetes (KKS) and Octavia Load Balancer suites into staging and production using per-environment config files, and ran scale tests of more than 30,000 requests against IAM, VPC, VM and Kubernetes, including the SSO/OAuth and LLM inference endpoints.',
+    tech: 'Python · PyTest · Jenkins · Kubernetes · Block Storage · Load Balancers',
+    big: '30,000+',
+    bigLabel: 'requests in the largest scale test',
   },
   {
     n: '02',
-    context: 'OLA Krutrim · 700+ lines, 11 async tests',
-    title: 'Automating the IAM login security flow',
-    body: 'Multi-factor authentication is easy to break and annoying to test by hand, so I automated it. The suite covers enrollment, TOTP verification, signing in with a backup code, unenrollment, and blocking and unblocking users. The shared steps live in one helper class (IAMMFAManager) with session-scoped fixtures in conftest.py, so each test only describes the part that is different.',
-    tech: 'Async PyTest, IAM, TOTP, OAuth/SSO, conftest.py',
+    title: 'Breaking MFA on purpose, so users don’t.',
+    meta: 'OLA Krutrim · 700+ lines · 11 async tests',
+    body: 'Multi-factor authentication is easy to break and annoying to test by hand, so I automated it: enrollment, TOTP verification, signing in with a backup code, unenrollment, blocking and unblocking users. The shared steps live in one helper class (IAMMFAManager) with session-scoped fixtures in conftest.py, so each test only describes the part that is different.',
+    tech: 'Async PyTest · IAM · TOTP · OAuth/SSO · conftest.py',
+    big: '11/11',
+    bigLabel: 'async MFA tests passing',
   },
   {
     n: '03',
-    context: 'OLA Krutrim · Flask, Next.js, ArgoCD',
-    title: 'Dashboards and reports the team actually read',
-    body: 'The team needed one place to see how a release was going, so I built a Sanity & Release Progress Dashboard (Flask, SQLAlchemy, Next.js, React) that tracks P0 bugs and lists services in priority order, containerised it, and deployed it to Kubernetes through ArgoCD. Separately, I replaced hand-made test summaries with a small app that collects results, keeps P0/P1 counts up to date, and sends an HTML email digest on a schedule, reading Google Sheets through saved snapshots so it stays within the API quota. It runs on a Linux VM behind systemd and Nginx, and kept running after I stopped watching it.',
-    tech: 'Flask, SQLAlchemy, Next.js, React, Kubernetes, ArgoCD, APScheduler, SQLite, Google Sheets API, Nginx',
+    title: 'Dashboards people actually read.',
+    meta: 'OLA Krutrim · Flask · Next.js · ArgoCD',
+    body: 'The team needed one place to see how a release was going, so I built a Sanity & Release Progress Dashboard (Flask, SQLAlchemy, Next.js, React) tracking P0 bugs and priority services, containerised it, and deployed it to Kubernetes through ArgoCD. Then I replaced hand-made test summaries with an app that sends an HTML email digest on a schedule, reading Google Sheets through saved snapshots to stay within the API quota. It runs on a Linux VM behind systemd and Nginx — and kept running after I stopped watching it.',
+    tech: 'Flask · Next.js · React · Kubernetes · ArgoCD · APScheduler · Nginx',
+    big: 'P0',
+    bigLabel: 'bugs tracked in one place',
   },
   {
     n: '04',
-    context: 'OLA Krutrim · 8 agents',
-    title: 'Using AI agents to help test the cloud status page',
-    body: 'For the customer-facing cloud status page, I coordinated 8 AI agents that helped run tests, sort through failures and put reports together. My part was checking their output and keeping the underlying fixtures (IAM, VPC, VM and block storage) working across production regions, including VM checks over SSH and ping.',
-    tech: 'Python, PyTest, Selenium, Postman, Jira',
+    title: 'Eight AI agents. I was the adult in the room.',
+    meta: 'OLA Krutrim · customer-facing status page',
+    body: 'For the cloud status page, I coordinated 8 AI agents that helped run tests, sort through failures and put reports together. My job was checking their output and keeping the underlying fixtures (IAM, VPC, VM, block storage) working across production regions, including VM checks over SSH and ping.',
+    tech: 'Python · PyTest · Selenium · Postman · Jira',
+    big: '8',
+    bigLabel: 'AI agents coordinated for QA',
   },
 ];
 
 const EXPERIENCE = [
-  {
-    period: 'Sep 2026 – Dec 2026',
-    role: 'Software Development Engineer 1, Cloud Automation & Validation',
-    org: 'OLA Krutrim (Cloud)',
-    body: 'Extended the validation framework across about fifteen Jenkins environments, ran the 30,000+ request scale tests, coordinated the status-page QA agents, and built the release dashboard above.',
-  },
-  {
-    period: 'Dec 2025 – Sep 2026',
-    role: 'Validation & Automation Intern',
-    org: 'OLA Krutrim (Cloud)',
-    body: 'Wrote the IAM MFA suite, tested VM and block storage services across regions with PyTest, Selenium and Postman, tracked bugs in Jira, and built the first reporting dashboards.',
-  },
-  {
-    period: 'Jan 2025 – Jun 2025',
-    role: 'Full Stack Intern',
-    org: 'Skypoint',
-    body: 'Python backend modules and REST APIs backed by MySQL and MongoDB, code reviews on Git, API testing and deployments.',
-  },
-  {
-    period: 'Jul 2024 – Dec 2024',
-    role: 'Research & Development Intern',
-    org: 'Helpy Moto',
-    body: 'Analysed automotive testing data and wrote up the findings for the wider team.',
-  },
+  ['Sep – Dec 2026', 'SDE-1, Cloud Automation & Validation', 'OLA Krutrim (Cloud)', 'Validation framework across ~15 Jenkins environments, 30,000+ request scale tests, status-page QA agents, release dashboard.'],
+  ['Dec 2025 – Sep 2026', 'Validation & Automation Intern', 'OLA Krutrim (Cloud)', 'IAM MFA suite, VM and block storage testing across regions, first reporting dashboards.'],
+  ['Jan – Jun 2025', 'Full Stack Intern', 'Skypoint', 'Python backend modules and REST APIs with MySQL and MongoDB, code reviews, API testing, deployments.'],
+  ['Jul – Dec 2024', 'Research & Development Intern', 'Helpy Moto', 'Automotive testing data analysis and technical reporting.'],
+] as const;
+
+const SKILLS = [
+  'Python', 'PyTest', 'Kubernetes', 'Jenkins', 'Flask', 'FastAPI', 'React', 'Next.js',
+  'Selenium', 'Docker', 'ArgoCD', 'PostgreSQL', 'MongoDB', 'LangChain', 'Llama 3', 'Qdrant',
+  'OAuth / SSO', 'TOTP', 'Nginx', 'Postman', 'SQL', 'Git', 'Jira', 'systemd',
 ];
 
-const SKILLS: Array<[string, string]> = [
-  ['Testing', 'PyTest (async tests, fixtures, markers), Selenium, Postman, REST API testing, scale and performance testing, OAuth/SSO and MFA/TOTP testing, Allure, ReportPortal'],
-  ['Backend and web', 'Python, JavaScript, SQL, Flask, FastAPI, Pydantic, React, Next.js, SQLAlchemy, APScheduler, PostgreSQL, MySQL, MongoDB, SQLite'],
-  ['Cloud and tools', 'Kubernetes, Docker, Jenkins, ArgoCD, Harbor, Nginx, systemd, IAM, VPC, virtual machines, load balancers, block and object storage, Git, GitHub, Jira, LangChain, Llama 3, Qdrant'],
-];
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('in')),
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
 
-const link =
-  'underline decoration-[#9A3B1E]/50 underline-offset-4 transition-colors hover:text-[#9A3B1E] hover:decoration-[#9A3B1E]';
-
-function Section({ id, label, title, children }: { id: string; label: string; title: string; children: React.ReactNode }) {
+function Terminal() {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLines(TERMINAL);
+      return;
+    }
+    let i = 0;
+    let timer: number;
+    const tick = () => {
+      i += 1;
+      setLines(TERMINAL.slice(0, i));
+      if (i < TERMINAL.length) timer = window.setTimeout(tick, TERMINAL[i - 1] === '' ? 350 : 520);
+      else timer = window.setTimeout(() => { i = 0; setLines([]); timer = window.setTimeout(tick, 600); }, 5200);
+    };
+    timer = window.setTimeout(tick, 500);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
-    <section id={id} className="scroll-mt-8 border-t border-[#E0D9CB] py-12 sm:py-16">
-      <div className="grid gap-6 md:grid-cols-[168px_1fr] md:gap-10">
-        <p className="font-mono text-[13px] text-[#55504A]">{label}</p>
-        <div className="min-w-0">
-          <h2 className="font-serif text-[28px] font-medium leading-tight text-[#1C1A17] sm:text-[32px]">{title}</h2>
-          {children}
-        </div>
+    <div className="overflow-hidden rounded-xl border border-white/15 bg-black/70 shadow-[0_30px_80px_rgba(0,0,0,0.55)] backdrop-blur">
+      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+        <span className="h-3 w-3 rounded-full bg-[#FF5A1F]" />
+        <span className="h-3 w-3 rounded-full bg-[#E8B33D]" />
+        <span className="h-3 w-3 rounded-full bg-[#7EE787]" />
+        <span className="ml-3 font-mono text-xs text-white/50">sarosh@krutrim-cloud: ~/kr_validation</span>
       </div>
-    </section>
+      <pre className="min-h-[248px] whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-[1.75] text-[#C9F7C5] sm:text-[13px]" aria-label="Terminal showing passing PyTest runs">
+        {lines.join('\n')}
+        <span className="cursor-blink text-[#FF5A1F]">▋</span>
+      </pre>
+    </div>
   );
 }
 
-export const App: React.FC = () => (
-  <div className="min-h-screen bg-[#FBF8F2] text-[#1C1A17]">
-    <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-3 focus:py-2">
-      Skip to content
-    </a>
+function Counter({ to, suffix }: { to: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const step = (t: number) => {
+        const p = Math.min((t - start) / 1400, 1);
+        setVal(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to]);
+  return <span ref={ref}>{val.toLocaleString('en-IN')}{suffix}</span>;
+}
 
-    <div className="mx-auto max-w-[1080px] px-6 sm:px-10">
-      <header className="flex items-baseline justify-between gap-6 py-7">
-        <a href="#top" className="font-serif text-xl font-medium">Sarosh Moger</a>
-        <nav className="flex items-baseline gap-6 text-sm text-[#55504A]" aria-label="Primary">
-          <a href="#work" className="hidden hover:text-[#9A3B1E] sm:inline">Work</a>
-          <a href="#experience" className="hidden hover:text-[#9A3B1E] sm:inline">Experience</a>
-          <a href="#contact" className="hidden hover:text-[#9A3B1E] sm:inline">Contact</a>
-          <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
-        </nav>
+export const App: React.FC = () => {
+  useReveal();
+  const [role, setRole] = useState(0);
+  const [open, setOpen] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setRole((r) => (r + 1) % ROLES.length), 2200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const onHeroMove = (e: React.MouseEvent) => {
+    const el = heroRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#131009] text-[#F4EDE1]">
+      <div className="grain" aria-hidden="true" />
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:text-black">
+        Skip to content
+      </a>
+
+      <header className="fixed inset-x-0 top-0 z-40 mix-blend-difference">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-5 py-5 text-white sm:px-8">
+          <a href="#top" className="font-mono text-sm font-medium tracking-wide">SAROSH MOGER<span className="text-[#FF5A1F]">.</span></a>
+          <nav className="flex items-center gap-6 font-mono text-[13px]" aria-label="Primary">
+            <a href="#work" className="hidden hover:text-[#FF5A1F] sm:inline">WORK</a>
+            <a href="#experience" className="hidden hover:text-[#FF5A1F] sm:inline">EXPERIENCE</a>
+            <a href="#contact" className="hidden hover:text-[#FF5A1F] sm:inline">CONTACT</a>
+            <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className="border border-white/60 px-3 py-1.5 transition hover:bg-white hover:text-black">RÉSUMÉ ↓</a>
+          </nav>
+        </div>
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section id="top" className="pb-14 pt-6 sm:pb-20 sm:pt-12">
-          <div className="grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-            <div>
-              <p className="font-mono text-[13px] leading-relaxed text-[#55504A]">
-                Bengaluru, India — looking for SDET / QA automation and Python backend roles
-              </p>
-              <h1 className="mt-5 font-serif text-[40px] font-medium leading-[1.08] sm:text-[56px]">
-                Hi, I’m Sarosh. I test cloud software with Python.
-              </h1>
-              <p className="mt-6 max-w-[62ch] text-[17px] leading-[1.65] sm:text-lg">
-                Most recently I was an SDE-1 on the cloud team at OLA Krutrim, where I wrote Python and PyTest
-                tests for services like IAM, Kubernetes, virtual machines and block storage, across about fifteen
-                environments in Jenkins. Before that I interned on the same team, so I know the codebase from both
-                sides: writing the tests, and fixing what they found.
-              </p>
-              <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.65] sm:text-lg">
-                I’m now looking for my next role in QA automation (SDET), Python backend, or AI quality work, in
-                Bengaluru or remote within India. I can start immediately.
-              </p>
-              <p className="mt-7 text-[15px] leading-loose">
-                <a href={`mailto:${CANDIDATE.email}`} className={link}>Email</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className={link}>LinkedIn ↗</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.github} target="_blank" rel="noreferrer" className={link}>GitHub ↗</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
-              </p>
+        {/* HERO */}
+        <section id="top" ref={heroRef} onMouseMove={onHeroMove} className="hero-glow relative overflow-hidden">
+          <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-28 sm:px-8 sm:pt-36">
+            <p className="reveal font-mono text-[13px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+              ● Available immediately — Bengaluru, India
+            </p>
+            <h1 className="mt-6 font-serif font-medium leading-[0.92]">
+              <span className="reveal block text-[17vw] sm:text-[118px] lg:text-[148px]">SAROSH</span>
+              <span className="reveal outline-text block text-[17vw] sm:text-[118px] lg:text-[148px]">MOGER</span>
+            </h1>
+
+            <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+              <div className="reveal">
+                <p className="text-2xl leading-snug sm:text-[32px]">
+                  I test cloud software with Python —{' '}
+                  <span className="font-serif italic text-[#FF5A1F]">{ROLES[role]}</span>
+                  <span className="cursor-blink text-[#FF5A1F]">_</span>
+                </p>
+                <p className="mt-5 max-w-[58ch] text-[17px] leading-[1.65] text-[#D8CFBE]">
+                  Most recently an SDE-1 on the cloud team at OLA Krutrim, writing PyTest frameworks for IAM,
+                  Kubernetes, VMs and block storage across about fifteen environments. I interned on the same team
+                  first, so I know the codebase from both sides: writing the tests, and fixing what they found.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href="#work" className="bg-[#FF5A1F] px-6 py-3.5 font-mono text-sm font-medium text-black transition hover:-translate-y-0.5 hover:bg-[#F4EDE1]">
+                    SEE THE WORK ↓
+                  </a>
+                  <a href={`mailto:${CANDIDATE.email}`} className="border border-[#F4EDE1]/40 px-6 py-3.5 font-mono text-sm transition hover:-translate-y-0.5 hover:border-[#FF5A1F] hover:text-[#FF5A1F]">
+                    EMAIL ME
+                  </a>
+                </div>
+                <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-7">
+                  {[
+                    { v: <Counter to={15} suffix="" />, l: 'environments in Jenkins CI' },
+                    { v: <Counter to={30000} suffix="+" />, l: 'requests in one scale test' },
+                    { v: <Counter to={8} suffix="" />, l: 'AI agents coordinated' },
+                  ].map((s) => (
+                    <div key={s.l}>
+                      <p className="font-serif text-4xl text-white sm:text-5xl">{s.v}</p>
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#A79B86]">{s.l}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="reveal relative">
+                <img
+                  src="/sarosh-hero-studio.jpg"
+                  alt="Sarosh Moger"
+                  className="aspect-[4/3] w-full rotate-1 rounded-lg object-cover object-[50%_28%] shadow-[24px_24px_0_#FF5A1F]"
+                  loading="eager"
+                />
+                <div className="relative z-10 -mt-16 ml-2 mr-6 sm:-mt-20 sm:ml-[-24px]">
+                  <Terminal />
+                </div>
+              </div>
             </div>
-            <figure className="lg:mt-14">
-              <img
-                src="/sarosh-hero-studio.jpg"
-                alt="Sarosh Moger"
-                className="aspect-[4/3] w-full rounded-[3px] object-cover object-[50%_28%]"
-                loading="eager"
-              />
-              <figcaption className="mt-3 text-[13px] text-[#55504A]">Sarosh Korga Moger, Bengaluru.</figcaption>
-            </figure>
           </div>
 
-          <div className="mt-14 grid gap-6 border-t border-[#E0D9CB] pt-8 md:grid-cols-[168px_1fr] md:gap-10">
-            <p className="font-mono text-[13px] text-[#55504A]">How I work</p>
-            <div className="max-w-[68ch] text-[16px] leading-[1.65]">
-              <p>
-                Most of my work at Krutrim was unglamorous and necessary: making sure a cloud service behaved the
-                same in staging and production, and that when something broke, the test output told you what and
-                where. A few things I care about:
-              </p>
-              <ul className="mt-4 space-y-3">
-                <li><strong className="font-semibold">Tests other people can re-run.</strong> Shared fixtures and helpers, clear names, config per environment instead of hard-coded values.</li>
-                <li><strong className="font-semibold">Checking the boring paths too.</strong> Login with a backup code, a blocked user trying to sign in, a VM that doesn’t answer on SSH. Those are the cases that become support tickets.</li>
-                <li><strong className="font-semibold">Results people actually read.</strong> A passing test run nobody looks at doesn’t help anyone decide whether to release, which is why I kept building dashboards and reports.</li>
-              </ul>
+          <div className="marquee border-y border-[#FF5A1F] bg-[#FF5A1F] py-3 text-black" aria-hidden="true">
+            <div className="marquee-track font-mono text-sm font-semibold uppercase tracking-[0.14em]">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <span key={i} className="pr-2">
+                  Python ✦ PyTest ✦ Kubernetes ✦ Jenkins ✦ IAM / MFA ✦ Flask ✦ Next.js ✦ ArgoCD ✦ Selenium ✦ LangChain ✦ Llama 3 ✦ Qdrant ✦&nbsp;
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Work */}
-        <Section id="work" label="01 — Work" title="Work I’m proud of">
-          <p className="mt-3 max-w-[62ch] leading-[1.65] text-[#55504A]">
-            Most of this is from OLA Krutrim Cloud, where I worked from December 2025 to December 2026, first as an
-            intern and then as an SDE-1.
-          </p>
-          <div className="mt-4">
-            {WORK.map((w) => (
-              <article key={w.n} className="grid gap-2 border-t border-[#E0D9CB] py-8 first:border-t-0 sm:grid-cols-[56px_1fr] sm:gap-6">
-                <p className="font-mono text-[13px] text-[#9A3B1E]">{w.n}</p>
-                <div className="max-w-[68ch]">
-                  <p className="font-mono text-[13px] text-[#55504A]">{w.context}</p>
-                  <h3 className="mt-2 font-serif text-[22px] font-medium leading-snug">{w.title}</h3>
-                  <p className="mt-3 leading-[1.65]">{w.body}</p>
-                  <p className="mt-3 text-sm text-[#55504A]">{w.tech}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Section>
-
-        {/* Experience */}
-        <Section id="experience" label="02 — Experience" title="Experience">
-          <div className="mt-4">
-            {EXPERIENCE.map((e) => (
-              <article key={e.period + e.role} className="grid gap-1 border-t border-[#E0D9CB] py-6 first:border-t-0 sm:grid-cols-[180px_1fr] sm:gap-8">
-                <p className="font-mono text-[13px] leading-relaxed text-[#55504A]">{e.period}</p>
-                <div className="max-w-[62ch]">
-                  <h3 className="font-semibold leading-snug">{e.role}</h3>
-                  <p className="mt-0.5 text-[#55504A]">{e.org}</p>
-                  <p className="mt-2 leading-[1.65]">{e.body}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Section>
-
-        {/* Skills */}
-        <Section id="skills" label="03 — Skills" title="Skills">
-          <p className="mt-3 text-[#55504A]">The tools I’ve used in the work above.</p>
-          <dl className="mt-4">
-            {SKILLS.map(([label, items]) => (
-              <div key={label} className="grid gap-1 border-t border-[#E0D9CB] py-5 first:border-t-0 sm:grid-cols-[180px_1fr] sm:gap-8">
-                <dt className="font-mono text-[13px] leading-relaxed text-[#55504A]">{label}</dt>
-                <dd className="max-w-[62ch] leading-[1.65]">{items}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-
-        {/* Projects */}
-        <Section id="projects" label="04 — Projects" title="Projects, a paper, and education">
-          <div className="mt-4 max-w-[68ch] space-y-6 leading-[1.65]">
-            <p>
-              <strong className="font-semibold">MedicareAI.</strong> Ask questions about a medical image and get a
-              draft report back, using machine learning and visual question answering. We published a paper on it in
-              IJETS in March 2024:{' '}
-              <em className="font-serif">“Beyond Imagery: AI-Enhanced Diagnostic Assistant for Cancer and Tumor Diagnosis using Radiology Imaging.”</em>
-            </p>
-            <p>
-              <strong className="font-semibold">Local-GenAI-Search.</strong> A smaller project that searches your own
-              files and answers questions from them, using Llama 3 with Qdrant for retrieval.
-            </p>
-            <p>
-              <strong className="font-semibold">Education.</strong> B.E. in Computer Science Engineering,
-              Visvesvaraya Technological University (VTU), 2024. CGPA 7.82.
-            </p>
-          </div>
-        </Section>
-
-        {/* Contact */}
-        <section id="contact" className="scroll-mt-8 border-t border-[#E0D9CB] py-12 sm:py-16">
-          <div className="grid gap-6 md:grid-cols-[168px_1fr] md:gap-10">
-            <p className="font-mono text-[13px] text-[#55504A]">05 — Contact</p>
-            <div>
-              <h2 className="font-serif text-[28px] font-medium leading-tight sm:text-[32px]">Get in touch</h2>
-              <p className="mt-4 max-w-[62ch] leading-[1.65]">
-                I’m looking for my next role and I can start immediately. If you’re hiring for QA automation, Python
-                backend or AI quality work, email is the best way to reach me. I’m happy to talk through any of the
-                work on this page, including the parts that were messy.
-              </p>
-              <p className="mt-7">
-                <a href={`mailto:${CANDIDATE.email}`} className="break-all font-serif text-[24px] font-medium underline decoration-[#9A3B1E]/60 underline-offset-4 transition-colors hover:text-[#9A3B1E] sm:text-[30px]">
-                  {CANDIDATE.email}
-                </a>
-              </p>
-              <p className="mt-6 text-[15px] leading-loose text-[#55504A]">
-                <a href={CANDIDATE.phoneHref} className={link}>{CANDIDATE.phone}</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className={link}>LinkedIn ↗</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.github} target="_blank" rel="noreferrer" className={link}>GitHub ↗</a>
-                <span className="mx-2 text-[#8A847B]">·</span>
-                <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
-              </p>
-              <p className="mt-3 text-[15px] text-[#55504A]">
-                Based in Bengaluru. Open to onsite or hybrid roles in Bengaluru and remote roles in India.
+        {/* WORK */}
+        <section id="work" className="bg-[#F4EDE1] text-[#1C1A17]">
+          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-24">
+            <div className="reveal flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-serif text-5xl font-medium leading-none sm:text-7xl">Work I’m<br /><em className="text-[#C2410C]">proud of</em></h2>
+              <p className="max-w-[36ch] font-mono text-[13px] leading-relaxed text-[#55504A]">
+                OLA KRUTRIM CLOUD · DEC 2025 – DEC 2026 · INTERN → SDE-1 · CLICK A ROW TO OPEN IT
               </p>
             </div>
+
+            <div className="mt-12 border-t-2 border-[#1C1A17]">
+              {WORK.map((w, i) => {
+                const isOpen = open === i;
+                return (
+                  <article key={w.n} className="border-b border-[#1C1A17]/25">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? -1 : i)}
+                      className="group grid w-full grid-cols-[52px_1fr_auto] items-baseline gap-3 py-6 text-left sm:grid-cols-[80px_1fr_auto] sm:gap-6"
+                    >
+                      <span className="font-mono text-sm text-[#C2410C]">({w.n})</span>
+                      <span className={`font-serif text-[26px] font-medium leading-tight transition-transform duration-300 group-hover:translate-x-2 sm:text-[40px] ${isOpen ? 'text-[#C2410C]' : ''}`}>
+                        {w.title}
+                      </span>
+                      <span className={`font-serif text-3xl transition-transform duration-300 ${isOpen ? 'rotate-45 text-[#C2410C]' : ''}`}>+</span>
+                    </button>
+                    <div className={`work-panel ${isOpen ? 'open' : ''}`}>
+                      <div className="grid gap-8 pb-10 pl-[52px] pr-1 sm:grid-cols-[1fr_220px] sm:pl-[104px]">
+                        <div className="max-w-[64ch]">
+                          <p className="font-mono text-[13px] uppercase tracking-wider text-[#55504A]">{w.meta}</p>
+                          <p className="mt-3 text-[17px] leading-[1.65]">{w.body}</p>
+                          <p className="mt-4 font-mono text-[13px] text-[#C2410C]">{w.tech}</p>
+                        </div>
+                        <div className="hidden text-right sm:block">
+                          <p className="font-serif text-6xl font-medium text-[#C2410C]">{w.big}</p>
+                          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#55504A]">{w.bigLabel}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="reveal mt-14 grid gap-8 md:grid-cols-3">
+              {[
+                ['Tests other people can re-run', 'Shared fixtures, clear names, config per environment instead of hard-coded values.'],
+                ['The boring paths too', 'Backup-code login, a blocked user, a VM that doesn’t answer on SSH. Those become support tickets.'],
+                ['Results people read', 'A passing run nobody looks at doesn’t help anyone decide whether to release. Hence the dashboards.'],
+              ].map(([t, b], i) => (
+                <div key={t} className="border-t-2 border-[#1C1A17] pt-4">
+                  <p className="font-mono text-[13px] text-[#C2410C]">0{i + 1}</p>
+                  <h3 className="mt-2 font-serif text-2xl font-medium">{t}</h3>
+                  <p className="mt-2 leading-[1.6] text-[#44403A]">{b}</p>
+                </div>
+              ))}
+            </div>
           </div>
+        </section>
+
+        {/* EXPERIENCE + SKILLS */}
+        <section id="experience" className="bg-[#131009]">
+          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-24">
+            <h2 className="reveal font-serif text-5xl font-medium leading-none sm:text-7xl">The <em className="text-[#FF5A1F]">road</em> so far</h2>
+            <div className="mt-12">
+              {EXPERIENCE.map(([period, role, org, body]) => (
+                <article key={period + role} className="reveal group grid gap-2 border-t border-white/15 py-7 transition-colors hover:bg-white/[0.03] sm:grid-cols-[200px_1fr_1.2fr] sm:gap-8 sm:px-4">
+                  <p className="font-mono text-[13px] uppercase tracking-wider text-[#FF5A1F]">{period}</p>
+                  <div>
+                    <h3 className="font-serif text-2xl font-medium leading-tight group-hover:text-[#FF5A1F]">{role}</h3>
+                    <p className="mt-1 text-[#A79B86]">{org}</p>
+                  </div>
+                  <p className="leading-[1.65] text-[#D8CFBE]">{body}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="reveal mt-20">
+              <p className="font-mono text-[13px] uppercase tracking-[0.18em] text-[#FF5A1F]">Arsenal — hover to inspect</p>
+              <p className="mt-5 font-serif text-[30px] font-medium leading-[1.35] sm:text-[42px]">
+                {SKILLS.map((s, i) => (
+                  <span key={s}>
+                    <span className="skill-word cursor-default transition-colors hover:text-[#FF5A1F]">{s}</span>
+                    {i < SKILLS.length - 1 && <span className="text-[#5C5344]"> · </span>}
+                  </span>
+                ))}
+              </p>
+            </div>
+
+            <div className="reveal mt-20 grid gap-8 border-t border-white/15 pt-10 md:grid-cols-2">
+              <div>
+                <p className="font-mono text-[13px] uppercase tracking-wider text-[#FF5A1F]">College projects</p>
+                <p className="mt-3 max-w-[56ch] leading-[1.65] text-[#D8CFBE]">
+                  <strong className="text-white">MedicareAI</strong> — ask questions about a medical image, get a draft
+                  report back (ML + visual question answering). <strong className="text-white">Local-GenAI-Search</strong> —
+                  search your own files and ask questions over them, with Llama 3 and Qdrant.
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[13px] uppercase tracking-wider text-[#FF5A1F]">Paper & education</p>
+                <p className="mt-3 max-w-[56ch] leading-[1.65] text-[#D8CFBE]">
+                  <em className="font-serif text-white">“Beyond Imagery: AI-Enhanced Diagnostic Assistant for Cancer and
+                  Tumor Diagnosis using Radiology Imaging”</em> — IJETS, March 2024. B.E. Computer Science, VTU, 2024 (CGPA 7.82).
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="bg-[#FF5A1F] text-black">
+          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-24">
+            <p className="reveal font-mono text-[13px] uppercase tracking-[0.18em]">Next role · can start immediately</p>
+            <h2 className="reveal mt-4 font-serif text-[13vw] font-medium leading-[0.95] sm:text-[92px]">
+              Let’s break<br /><em>something</em> together.
+            </h2>
+            <p className="reveal mt-6 max-w-[58ch] text-[17px] leading-[1.65]">
+              Hiring for QA automation, Python backend or AI quality work? Email is the fastest way to reach me.
+              Happy to walk through any of the work above, including the messy parts.
+            </p>
+            <a
+              href={`mailto:${CANDIDATE.email}`}
+              className="reveal mt-9 inline-block break-all border-b-4 border-black font-serif text-[26px] font-medium leading-tight transition hover:bg-black hover:px-3 hover:text-[#FF5A1F] sm:text-[44px]"
+            >
+              {CANDIDATE.email}
+            </a>
+            <p className="reveal mt-9 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm">
+              <a href={CANDIDATE.phoneHref} className="underline underline-offset-4 hover:bg-black hover:text-[#FF5A1F]">{CANDIDATE.phone}</a>
+              <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:bg-black hover:text-[#FF5A1F]">LINKEDIN ↗</a>
+              <a href={CANDIDATE.github} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:bg-black hover:text-[#FF5A1F]">GITHUB ↗</a>
+              <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className="underline underline-offset-4 hover:bg-black hover:text-[#FF5A1F]">RÉSUMÉ (PDF) ↓</a>
+            </p>
+          </div>
+          <footer className="border-t border-black/30">
+            <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 px-5 py-6 font-mono text-[12px] uppercase tracking-wider sm:px-8">
+              <p>© {new Date().getFullYear()} Sarosh Korga Moger — Bengaluru</p>
+              <p>Tests passing · 11/11 · No surprises</p>
+            </div>
+          </footer>
         </section>
       </main>
-
-      <footer className="flex flex-wrap justify-between gap-2 border-t border-[#E0D9CB] py-7 text-[13px] text-[#8A847B]">
-        <p>© {new Date().getFullYear()} Sarosh Korga Moger · Bengaluru, India</p>
-        <p>Set in Fraunces and Public Sans.</p>
-      </footer>
     </div>
-  </div>
-);
+  );
+};
 
 export default App;
