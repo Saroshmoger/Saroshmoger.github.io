@@ -1,279 +1,271 @@
 import React from 'react';
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Award,
-  Bot,
-  BriefcaseBusiness,
-  CloudCog,
-  Download,
-  Github,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  TestTube2,
-} from 'lucide-react';
-import { CANDIDATE, JOURNEY_MILESTONES, SELECTED_WORKS, TECHNICAL_ARSENAL } from './data/portfolioData';
+import { CANDIDATE } from './data/portfolioData';
 
-const NAV = [
-  ['Work', '#work'],
-  ['Experience', '#experience'],
-  ['Skills', '#skills'],
-  ['Projects', '#projects'],
-  ['Contact', '#contact'],
-] as const;
-
-const STATS = [
-  ['~15', 'environments validated in Jenkins CI'],
-  ['30,000+', 'requests in scale testing'],
-  ['11', 'async IAM MFA test cases'],
-  ['8', 'AI agents led for QA reporting'],
-] as const;
-
-const FOCUS = [
+const WORK = [
   {
-    icon: TestTube2,
-    title: 'QA automation & SDET',
-    text: 'Python/PyTest frameworks for REST APIs, cloud services, security flows, regression and scale — built to run reliably in CI.',
+    n: '01',
+    context: 'OLA Krutrim · kr_validation',
+    title: 'Testing Krutrim Cloud across about fifteen environments',
+    body: 'I worked on the Python/PyTest framework the team used to validate cloud services before and after releases. I added sanity checks for Block Storage (KBS), brought the Kubernetes (KKS) and Octavia Load Balancer suites into staging and production using per-environment config files, and ran scale tests of more than 30,000 requests against the IAM, VPC, VM and Kubernetes suites, including the SSO/OAuth and LLM inference endpoints.',
+    tech: 'Python, PyTest, Jenkins, Kubernetes, block storage, load balancers',
   },
   {
-    icon: CloudCog,
-    title: 'Cloud validation',
-    text: 'Validation across IAM, VPC, VMs, Kubernetes, load balancers and block storage, from staging through production.',
+    n: '02',
+    context: 'OLA Krutrim · 700+ lines, 11 async tests',
+    title: 'Automating the IAM login security flow',
+    body: 'Multi-factor authentication is easy to break and annoying to test by hand, so I automated it. The suite covers enrollment, TOTP verification, signing in with a backup code, unenrollment, and blocking and unblocking users. The shared steps live in one helper class (IAMMFAManager) with session-scoped fixtures in conftest.py, so each test only describes the part that is different.',
+    tech: 'Async PyTest, IAM, TOTP, OAuth/SSO, conftest.py',
   },
   {
-    icon: Bot,
-    title: 'AI quality engineering',
-    text: 'LLM endpoint validation, multi-agent QA orchestration, and applied GenAI projects using RAG, Llama 3 and Qdrant.',
+    n: '03',
+    context: 'OLA Krutrim · Flask, Next.js, ArgoCD',
+    title: 'Dashboards and reports the team actually read',
+    body: 'The team needed one place to see how a release was going, so I built a Sanity & Release Progress Dashboard (Flask, SQLAlchemy, Next.js, React) that tracks P0 bugs and lists services in priority order, containerised it, and deployed it to Kubernetes through ArgoCD. Separately, I replaced hand-made test summaries with a small app that collects results, keeps P0/P1 counts up to date, and sends an HTML email digest on a schedule, reading Google Sheets through saved snapshots so it stays within the API quota. It runs on a Linux VM behind systemd and Nginx, and kept running after I stopped watching it.',
+    tech: 'Flask, SQLAlchemy, Next.js, React, Kubernetes, ArgoCD, APScheduler, SQLite, Google Sheets API, Nginx',
   },
-] as const;
+  {
+    n: '04',
+    context: 'OLA Krutrim · 8 agents',
+    title: 'Using AI agents to help test the cloud status page',
+    body: 'For the customer-facing cloud status page, I coordinated 8 AI agents that helped run tests, sort through failures and put reports together. My part was checking their output and keeping the underlying fixtures (IAM, VPC, VM and block storage) working across production regions, including VM checks over SSH and ping.',
+    tech: 'Python, PyTest, Selenium, Postman, Jira',
+  },
+];
 
-function SectionHeading({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+const EXPERIENCE = [
+  {
+    period: 'Sep 2026 – Dec 2026',
+    role: 'Software Development Engineer 1, Cloud Automation & Validation',
+    org: 'OLA Krutrim (Cloud)',
+    body: 'Extended the validation framework across about fifteen Jenkins environments, ran the 30,000+ request scale tests, coordinated the status-page QA agents, and built the release dashboard above.',
+  },
+  {
+    period: 'Dec 2025 – Sep 2026',
+    role: 'Validation & Automation Intern',
+    org: 'OLA Krutrim (Cloud)',
+    body: 'Wrote the IAM MFA suite, tested VM and block storage services across regions with PyTest, Selenium and Postman, tracked bugs in Jira, and built the first reporting dashboards.',
+  },
+  {
+    period: 'Jan 2025 – Jun 2025',
+    role: 'Full Stack Intern',
+    org: 'Skypoint',
+    body: 'Python backend modules and REST APIs backed by MySQL and MongoDB, code reviews on Git, API testing and deployments.',
+  },
+  {
+    period: 'Jul 2024 – Dec 2024',
+    role: 'Research & Development Intern',
+    org: 'Helpy Moto',
+    body: 'Analysed automotive testing data and wrote up the findings for the wider team.',
+  },
+];
+
+const SKILLS: Array<[string, string]> = [
+  ['Testing', 'PyTest (async tests, fixtures, markers), Selenium, Postman, REST API testing, scale and performance testing, OAuth/SSO and MFA/TOTP testing, Allure, ReportPortal'],
+  ['Backend and web', 'Python, JavaScript, SQL, Flask, FastAPI, Pydantic, React, Next.js, SQLAlchemy, APScheduler, PostgreSQL, MySQL, MongoDB, SQLite'],
+  ['Cloud and tools', 'Kubernetes, Docker, Jenkins, ArgoCD, Harbor, Nginx, systemd, IAM, VPC, virtual machines, load balancers, block and object storage, Git, GitHub, Jira, LangChain, Llama 3, Qdrant'],
+];
+
+const link =
+  'underline decoration-[#9A3B1E]/50 underline-offset-4 transition-colors hover:text-[#9A3B1E] hover:decoration-[#9A3B1E]';
+
+function Section({ id, label, title, children }: { id: string; label: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">{title}</h2>
-      {intro ? <p className="mt-4 leading-7 text-slate-300">{intro}</p> : null}
-    </div>
+    <section id={id} className="scroll-mt-8 border-t border-[#E0D9CB] py-12 sm:py-16">
+      <div className="grid gap-6 md:grid-cols-[168px_1fr] md:gap-10">
+        <p className="font-mono text-[13px] text-[#55504A]">{label}</p>
+        <div className="min-w-0">
+          <h2 className="font-serif text-[28px] font-medium leading-tight text-[#1C1A17] sm:text-[32px]">{title}</h2>
+          {children}
+        </div>
+      </div>
+    </section>
   );
 }
 
 export const App: React.FC = () => (
-  <div className="min-h-screen bg-[#0b1220] text-slate-100">
-    <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900">
+  <div className="min-h-screen bg-[#FBF8F2] text-[#1C1A17]">
+    <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-3 focus:py-2">
       Skip to content
     </a>
 
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b1220]/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-        <a href="#top" className="flex items-center gap-3" aria-label="Sarosh Moger — home">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-amber-400 text-sm font-extrabold text-slate-950">SM</span>
-          <span className="leading-tight">
-            <span className="block font-bold text-white">Sarosh Moger</span>
-            <span className="hidden text-xs text-slate-400 sm:block">Cloud Automation · SDET · AI Quality</span>
-          </span>
-        </a>
-        <nav className="hidden items-center gap-7 text-sm text-slate-300 md:flex" aria-label="Primary">
-          {NAV.map(([label, href]) => (
-            <a key={href} href={href} className="transition hover:text-white">{label}</a>
-          ))}
+    <div className="mx-auto max-w-[1080px] px-6 sm:px-10">
+      <header className="flex items-baseline justify-between gap-6 py-7">
+        <a href="#top" className="font-serif text-xl font-medium">Sarosh Moger</a>
+        <nav className="flex items-baseline gap-6 text-sm text-[#55504A]" aria-label="Primary">
+          <a href="#work" className="hidden hover:text-[#9A3B1E] sm:inline">Work</a>
+          <a href="#experience" className="hidden hover:text-[#9A3B1E] sm:inline">Experience</a>
+          <a href="#contact" className="hidden hover:text-[#9A3B1E] sm:inline">Contact</a>
+          <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
         </nav>
-        <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300">
-          <Download size={16} /> Résumé
-        </a>
-      </div>
-    </header>
+      </header>
 
-    <main id="main">
-      {/* Hero */}
-      <section id="top" className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.16),transparent_55%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pb-24 lg:pt-20">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Available immediately · Bengaluru / Remote (India)
-            </p>
-            <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl">
-              I build automation that proves cloud systems work — <span className="text-amber-400">at scale.</span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              I’m <strong className="text-white">Sarosh Korga Moger</strong>, an SDE-1 in cloud automation and validation,
-              previously at <strong className="text-white">OLA Krutrim Cloud</strong>. I own Python/PyTest validation across
-              ~15 environments, ship full-stack release dashboards, and lead AI-assisted QA workflows.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#work" className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-amber-300">
-                View selected work <ArrowDown size={17} />
-              </a>
-              <a href={`mailto:${CANDIDATE.email}`} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 font-semibold text-white transition hover:border-white/50">
-                <Mail size={17} /> Get in touch
-              </a>
+      <main id="main">
+        {/* Hero */}
+        <section id="top" className="pb-14 pt-6 sm:pb-20 sm:pt-12">
+          <div className="grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+            <div>
+              <p className="font-mono text-[13px] leading-relaxed text-[#55504A]">
+                Bengaluru, India — looking for SDET / QA automation and Python backend roles
+              </p>
+              <h1 className="mt-5 font-serif text-[40px] font-medium leading-[1.08] sm:text-[56px]">
+                Hi, I’m Sarosh. I test cloud software with Python.
+              </h1>
+              <p className="mt-6 max-w-[62ch] text-[17px] leading-[1.65] sm:text-lg">
+                Most recently I was an SDE-1 on the cloud team at OLA Krutrim, where I wrote Python and PyTest
+                tests for services like IAM, Kubernetes, virtual machines and block storage, across about fifteen
+                environments in Jenkins. Before that I interned on the same team, so I know the codebase from both
+                sides: writing the tests, and fixing what they found.
+              </p>
+              <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.65] sm:text-lg">
+                I’m now looking for my next role in QA automation (SDET), Python backend, or AI quality work, in
+                Bengaluru or remote within India. I can start immediately.
+              </p>
+              <p className="mt-7 text-[15px] leading-loose">
+                <a href={`mailto:${CANDIDATE.email}`} className={link}>Email</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className={link}>LinkedIn ↗</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.github} target="_blank" rel="noreferrer" className={link}>GitHub ↗</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
+              </p>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-400">
-              <span className="inline-flex items-center gap-1.5"><MapPin size={15} /> {CANDIDATE.location}</span>
-              <a className="inline-flex items-center gap-1.5 hover:text-white" href={CANDIDATE.linkedin} target="_blank" rel="noreferrer"><Linkedin size={15} /> LinkedIn</a>
-              <a className="inline-flex items-center gap-1.5 hover:text-white" href={CANDIDATE.github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a>
-            </div>
+            <figure className="lg:mt-14">
+              <img
+                src="/sarosh-hero-studio.jpg"
+                alt="Sarosh Moger"
+                className="aspect-[4/3] w-full rounded-[3px] object-cover object-[50%_28%]"
+                loading="eager"
+              />
+              <figcaption className="mt-3 text-[13px] text-[#55504A]">Sarosh Korga Moger, Bengaluru.</figcaption>
+            </figure>
           </div>
 
-          <figure className="mx-auto w-full max-w-md lg:max-w-none">
-            <img
-              src="/sarosh-hero-studio.jpg"
-              alt="Portrait of Sarosh Moger"
-              className="aspect-[4/5] w-full rounded-3xl border border-white/10 object-cover object-[50%_18%] shadow-2xl shadow-black/50 sm:aspect-[5/5]"
-              loading="eager"
-            />
-            <figcaption className="mt-4 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
-              <ShieldCheck className="mt-0.5 shrink-0 text-amber-400" size={19} />
-              <span><strong className="text-white">Focus roles:</strong> SDET / QA Automation (Python), Backend Engineer (Python), AI Quality Engineer.</span>
-            </figcaption>
-          </figure>
-        </div>
+          <div className="mt-14 grid gap-6 border-t border-[#E0D9CB] pt-8 md:grid-cols-[168px_1fr] md:gap-10">
+            <p className="font-mono text-[13px] text-[#55504A]">How I work</p>
+            <div className="max-w-[68ch] text-[16px] leading-[1.65]">
+              <p>
+                Most of my work at Krutrim was unglamorous and necessary: making sure a cloud service behaved the
+                same in staging and production, and that when something broke, the test output told you what and
+                where. A few things I care about:
+              </p>
+              <ul className="mt-4 space-y-3">
+                <li><strong className="font-semibold">Tests other people can re-run.</strong> Shared fixtures and helpers, clear names, config per environment instead of hard-coded values.</li>
+                <li><strong className="font-semibold">Checking the boring paths too.</strong> Login with a backup code, a blocked user trying to sign in, a VM that doesn’t answer on SSH. Those are the cases that become support tickets.</li>
+                <li><strong className="font-semibold">Results people actually read.</strong> A passing test run nobody looks at doesn’t help anyone decide whether to release, which is why I kept building dashboards and reports.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-        <div className="relative border-y border-white/10 bg-white/[0.03]">
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-8 lg:grid-cols-4">
-            {STATS.map(([value, label]) => (
-              <div key={label} className="border-white/10 px-2 py-6 odd:border-r lg:border-r lg:last:border-r-0">
-                <dt className="sr-only">{label}</dt>
-                <dd className="text-3xl font-extrabold text-white">{value}</dd>
-                <dd className="mt-1 text-sm leading-5 text-slate-400">{label}</dd>
+        {/* Work */}
+        <Section id="work" label="01 — Work" title="Work I’m proud of">
+          <p className="mt-3 max-w-[62ch] leading-[1.65] text-[#55504A]">
+            Most of this is from OLA Krutrim Cloud, where I worked from December 2025 to December 2026, first as an
+            intern and then as an SDE-1.
+          </p>
+          <div className="mt-4">
+            {WORK.map((w) => (
+              <article key={w.n} className="grid gap-2 border-t border-[#E0D9CB] py-8 first:border-t-0 sm:grid-cols-[56px_1fr] sm:gap-6">
+                <p className="font-mono text-[13px] text-[#9A3B1E]">{w.n}</p>
+                <div className="max-w-[68ch]">
+                  <p className="font-mono text-[13px] text-[#55504A]">{w.context}</p>
+                  <h3 className="mt-2 font-serif text-[22px] font-medium leading-snug">{w.title}</h3>
+                  <p className="mt-3 leading-[1.65]">{w.body}</p>
+                  <p className="mt-3 text-sm text-[#55504A]">{w.tech}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        {/* Experience */}
+        <Section id="experience" label="02 — Experience" title="Experience">
+          <div className="mt-4">
+            {EXPERIENCE.map((e) => (
+              <article key={e.period + e.role} className="grid gap-1 border-t border-[#E0D9CB] py-6 first:border-t-0 sm:grid-cols-[180px_1fr] sm:gap-8">
+                <p className="font-mono text-[13px] leading-relaxed text-[#55504A]">{e.period}</p>
+                <div className="max-w-[62ch]">
+                  <h3 className="font-semibold leading-snug">{e.role}</h3>
+                  <p className="mt-0.5 text-[#55504A]">{e.org}</p>
+                  <p className="mt-2 leading-[1.65]">{e.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        {/* Skills */}
+        <Section id="skills" label="03 — Skills" title="Skills">
+          <p className="mt-3 text-[#55504A]">The tools I’ve used in the work above.</p>
+          <dl className="mt-4">
+            {SKILLS.map(([label, items]) => (
+              <div key={label} className="grid gap-1 border-t border-[#E0D9CB] py-5 first:border-t-0 sm:grid-cols-[180px_1fr] sm:gap-8">
+                <dt className="font-mono text-[13px] leading-relaxed text-[#55504A]">{label}</dt>
+                <dd className="max-w-[62ch] leading-[1.65]">{items}</dd>
               </div>
             ))}
           </dl>
-        </div>
-      </section>
+        </Section>
 
-      {/* Focus */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="focus-title">
-        <SectionHeading eyebrow="What I do" title="Engineering quality, end to end" intro="Not just test cases — frameworks, CI, dashboards and reporting that help teams ship cloud releases with confidence." />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {FOCUS.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-              <Icon className="text-amber-400" size={26} />
-              <h3 className="mt-4 text-lg font-bold text-white">{title}</h3>
-              <p className="mt-2 leading-7 text-slate-300">{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Selected work */}
-      <section id="work" className="scroll-mt-20 border-y border-white/10 bg-[#0e1729]">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
-          <SectionHeading eyebrow="Selected work" title="Impact at OLA Krutrim Cloud" intro="Production validation, security automation, release tooling and AI-assisted QA — with the numbers behind each piece of work." />
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {SELECTED_WORKS.map((work) => (
-              <article key={work.id} className="flex flex-col rounded-2xl border border-white/10 bg-[#0b1220] p-6 transition hover:border-amber-400/40">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{work.eyebrow}</p>
-                <h3 className="mt-2 text-xl font-bold leading-snug text-white">{work.title}</h3>
-                <p className="mt-3 inline-flex w-fit rounded-full bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">{work.metric}</p>
-                <p className="mt-4 flex-1 leading-7 text-slate-300">{work.description}</p>
-                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-                  {work.tags.map((tag) => (
-                    <li key={tag} className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-300">{tag}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+        {/* Projects */}
+        <Section id="projects" label="04 — Projects" title="Projects, a paper, and education">
+          <div className="mt-4 max-w-[68ch] space-y-6 leading-[1.65]">
+            <p>
+              <strong className="font-semibold">MedicareAI.</strong> Ask questions about a medical image and get a
+              draft report back, using machine learning and visual question answering. We published a paper on it in
+              IJETS in March 2024:{' '}
+              <em className="font-serif">“Beyond Imagery: AI-Enhanced Diagnostic Assistant for Cancer and Tumor Diagnosis using Radiology Imaging.”</em>
+            </p>
+            <p>
+              <strong className="font-semibold">Local-GenAI-Search.</strong> A smaller project that searches your own
+              files and answers questions from them, using Llama 3 with Qdrant for retrieval.
+            </p>
+            <p>
+              <strong className="font-semibold">Education.</strong> B.E. in Computer Science Engineering,
+              Visvesvaraya Technological University (VTU), 2024. CGPA 7.82.
+            </p>
           </div>
-        </div>
-      </section>
+        </Section>
 
-      {/* Experience */}
-      <section id="experience" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-20">
-        <SectionHeading eyebrow="Experience" title="Career journey" />
-        <ol className="mt-10 space-y-0">
-          {JOURNEY_MILESTONES.map((item, index) => (
-            <li key={item.id} className="relative grid gap-3 border-l border-white/15 pb-10 pl-8 last:pb-0 sm:grid-cols-[180px_1fr] sm:gap-8">
-              <span className={`absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-[#0b1220] ${index === 0 ? 'bg-amber-400' : 'bg-slate-500'}`} />
-              <p className="pt-0.5 text-sm font-semibold text-slate-400">{item.period}</p>
-              <div>
-                <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-0.5 font-medium text-amber-300">{item.organization}</p>
-                <p className="mt-2 max-w-3xl leading-7 text-slate-300">{item.summary}</p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {item.highlights.map((h) => (
-                    <li key={h} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-slate-200">{h}</li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Skills */}
-      <section id="skills" className="scroll-mt-20 border-y border-white/10 bg-[#0e1729]">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
-          <SectionHeading eyebrow="Technical skills" title="Tools I work with" />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {TECHNICAL_ARSENAL.map((column) => (
-              <article key={column.id} className="rounded-2xl border border-white/10 bg-[#0b1220] p-6">
-                <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-white">{column.category}</h3>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {column.items.map((item) => (
-                    <li key={item} className="rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-sm text-slate-200">{item}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+        {/* Contact */}
+        <section id="contact" className="scroll-mt-8 border-t border-[#E0D9CB] py-12 sm:py-16">
+          <div className="grid gap-6 md:grid-cols-[168px_1fr] md:gap-10">
+            <p className="font-mono text-[13px] text-[#55504A]">05 — Contact</p>
+            <div>
+              <h2 className="font-serif text-[28px] font-medium leading-tight sm:text-[32px]">Get in touch</h2>
+              <p className="mt-4 max-w-[62ch] leading-[1.65]">
+                I’m looking for my next role and I can start immediately. If you’re hiring for QA automation, Python
+                backend or AI quality work, email is the best way to reach me. I’m happy to talk through any of the
+                work on this page, including the parts that were messy.
+              </p>
+              <p className="mt-7">
+                <a href={`mailto:${CANDIDATE.email}`} className="break-all font-serif text-[24px] font-medium underline decoration-[#9A3B1E]/60 underline-offset-4 transition-colors hover:text-[#9A3B1E] sm:text-[30px]">
+                  {CANDIDATE.email}
+                </a>
+              </p>
+              <p className="mt-6 text-[15px] leading-loose text-[#55504A]">
+                <a href={CANDIDATE.phoneHref} className={link}>{CANDIDATE.phone}</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className={link}>LinkedIn ↗</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.github} target="_blank" rel="noreferrer" className={link}>GitHub ↗</a>
+                <span className="mx-2 text-[#8A847B]">·</span>
+                <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className={link}>Résumé (PDF)</a>
+              </p>
+              <p className="mt-3 text-[15px] text-[#55504A]">
+                Based in Bengaluru. Open to onsite or hybrid roles in Bengaluru and remote roles in India.
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Projects, publication, education */}
-      <section id="projects" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8 lg:py-20">
-        <SectionHeading eyebrow="Projects & recognition" title="Applied AI, published" />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-            <Bot className="text-amber-400" size={24} />
-            <h3 className="mt-4 font-bold text-white">MedicareAI</h3>
-            <p className="mt-2 leading-7 text-slate-300">Machine learning + visual question answering so clinicians can query medical images and generate AI medical reports.</p>
-          </article>
-          <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-            <Bot className="text-amber-400" size={24} />
-            <h3 className="mt-4 font-bold text-white">Local-GenAI-Search</h3>
-            <p className="mt-2 leading-7 text-slate-300">A retrieval-augmented generative search engine over local files, built with Llama 3 and Qdrant.</p>
-          </article>
-          <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-            <Award className="text-amber-400" size={24} />
-            <h3 className="mt-4 font-bold text-white">Publication — IJETS, Mar 2024</h3>
-            <p className="mt-2 leading-7 text-slate-300">“Beyond Imagery: AI-Enhanced Diagnostic Assistant for Cancer and Tumor Diagnosis using Radiology Imaging.”</p>
-          </article>
-        </div>
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-3 text-slate-200">
-            <GraduationCap className="shrink-0 text-amber-400" size={24} />
-            <span><strong className="text-white">B.E. Computer Science Engineering</strong> · Visvesvaraya Technological University (VTU), 2024 · CGPA 7.82</span>
-          </p>
-          <p className="flex items-center gap-2 text-sm text-slate-400"><BriefcaseBusiness size={16} /> Open to Bengaluru onsite/hybrid and remote roles in India</p>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="scroll-mt-20 px-5 pb-16 sm:px-8 lg:pb-20">
-        <div className="mx-auto max-w-6xl rounded-3xl bg-amber-400 px-6 py-12 text-slate-950 sm:px-10">
-          <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">Looking for an SDET or cloud automation engineer?</h2>
-          <p className="mt-3 max-w-2xl leading-7 text-slate-800">I’m available immediately and happy to walk through the validation frameworks, dashboards and AI QA work above in detail.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href={`mailto:${CANDIDATE.email}`} className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 font-semibold text-white transition hover:bg-slate-800"><Mail size={17} /> {CANDIDATE.email}</a>
-            <a href={CANDIDATE.phoneHref} className="inline-flex items-center gap-2 rounded-full border border-slate-950/30 px-5 py-3 font-semibold transition hover:bg-white/40"><Phone size={17} /> {CANDIDATE.phone}</a>
-            <a href={CANDIDATE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-slate-950/30 px-5 py-3 font-semibold transition hover:bg-white/40"><Linkedin size={17} /> LinkedIn <ArrowUpRight size={15} /></a>
-            <a href={CANDIDATE.resumeUrl} download={CANDIDATE.resumeFilename} className="inline-flex items-center gap-2 rounded-full border border-slate-950/30 px-5 py-3 font-semibold transition hover:bg-white/40"><Download size={17} /> Download résumé</a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <footer className="flex flex-wrap justify-between gap-2 border-t border-[#E0D9CB] py-7 text-[13px] text-[#8A847B]">
         <p>© {new Date().getFullYear()} Sarosh Korga Moger · Bengaluru, India</p>
-        <p>Built with React, TypeScript and Tailwind CSS · Hosted on GitHub Pages</p>
-      </div>
-    </footer>
+        <p>Set in Fraunces and Public Sans.</p>
+      </footer>
+    </div>
   </div>
 );
 

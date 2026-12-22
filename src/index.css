@@ -4,26 +4,37 @@
 
 @layer base {
   html {
-    background-color: #0b1220;
-    color: #f1f5f9;
+    background-color: #fbf8f2;
+    color: #1c1a17;
     scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     padding: 0;
-    background-color: #0b1220;
+    background-color: #fbf8f2;
     overflow-x: hidden;
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3 {
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  .font-serif {
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.01em;
+  }
+
+  .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  ::selection {
+    background: #ead9c8;
   }
 
   :focus-visible {
-    outline: 2px solid #fbbf24;
-    outline-offset: 2px;
+    outline: 2px solid #9a3b1e;
+    outline-offset: 3px;
   }
 }
 
