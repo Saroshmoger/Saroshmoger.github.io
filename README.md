@@ -10,14 +10,12 @@ Live site (from `main`): https://saroshmoger.github.io/
 - `main` — the currently hosted site. Pushing to `main` deploys to GitHub Pages
   via `.github/workflows/deploy.yml`.
 - `portfolio-v2-professional` — a redesigned, recruiter-focused version kept
-  separate for review. It does **not** change the live site. Its workflow
-  (`.github/workflows/preview-build.yml`) only builds the site and uploads the
-  result as a downloadable artifact; it never deploys to Pages.
+  separate for review. It does **not** change the live site.
 
 GitHub Pages serves one site per repository, so a branch cannot have its own
-Pages URL in this repo. To preview the redesign, run it locally (below) or
-download the `portfolio-v2-preview` artifact from the branch's Actions run and
-serve the extracted folder.
+Pages URL in this repo. To preview the redesign before merging, run it
+locally (below). A public preview URL would need a separate preview
+repository/host.
 
 If the redesign is approved, merge `portfolio-v2-professional` into `main`;
 the existing deploy workflow then publishes it. If not, delete the branch —
